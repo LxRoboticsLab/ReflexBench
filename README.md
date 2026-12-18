@@ -48,9 +48,26 @@ End-effector orientations in observations use quaternion order `(w, x, y, z)` by
 
 ## Installation
 
-1. Install [Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/index.html) and activate its Python environment.
-2. Clone ReflexBench outside the Isaac Lab source directory.
-3. Install the extension:
+1. Create a Conda environment and install [Isaac Sim 5.1.0](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html). These commands target Linux x86_64 with glibc 2.35 or newer.
+
+   ```bash
+   conda create -n emb python=3.11.15 pip=26.0.1 -y
+   conda activate emb
+   python -m pip install "isaacsim[all,extscache]==5.1.0.0" --extra-index-url https://pypi.nvidia.com
+   ```
+
+2. Install Isaac Lab from source. The reference environment uses commit `4df6560e187` (15 commits after `v2.3.2`), which provides the `isaaclab==0.54.3` Python package. Install the two RL frameworks used by ReflexBench separately to pin their versions.
+
+   ```bash
+   git clone https://github.com/isaac-sim/IsaacLab.git
+   cd IsaacLab
+   git checkout --detach 4df6560e187f2cc66685b41b21b259f4485d0c22
+   ./isaaclab.sh --install none
+   python -m pip install skrl==2.0.0 rsl-rl-lib==5.0.1
+   cd ..
+   ```
+
+3. Clone ReflexBench alongside Isaac Lab and install the extension.
 
    ```bash
    git clone https://github.com/LxRoboticsLab/ReflexBench.git
@@ -58,7 +75,7 @@ End-effector orientations in observations use quaternion order `(w, x, y, z)` by
    python -m pip install -e source/reflexbench
    ```
 
-   Install the optional LeRobot conversion tools with:
+   To use the optional LeRobot conversion tools, install the `data` extra.
 
    ```bash
    python -m pip install -e "source/reflexbench[data]"
@@ -66,7 +83,7 @@ End-effector orientations in observations use quaternion order `(w, x, y, z)` by
 
    The planning-based collectors for five tasks additionally require [cuRobo](https://curobo.org) in the Isaac Lab environment. Conveyor Belt Pick-and-Place uses an RL checkpoint instead.
 
-4. Verify task registration:
+4. Verify task registration and run the zero-action agent.
 
    ```bash
    python scripts/list_envs.py
